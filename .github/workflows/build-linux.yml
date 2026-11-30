@@ -1,0 +1,72 @@
+name: Build Linux Packages
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+concurrency:
+  group: build-linux-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-linux:
+    name: Build Linux .AppImage & .deb (x64)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/pyproject.toml
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Create backend virtualenv and install PyInstaller dependencies
+        run: |
+          python -m venv backend/.venv
+          backend/.venv/bin/python -m pip install --upgrade pip
+          backend/.venv/bin/pip install -e "backend[dev]"
+
+      - name: Freeze Python analytics sidecar (PyInstaller --onedir)
+        run: |
+          npm run build:sidecar
+          test -x resources/backend/seqanalyst-engine/seqanalyst-engine
+          test -d resources/backend/seqanalyst-engine/_internal
+
+      - name: Verify frozen sidecar minimal-PATH parity
+        run: |
+          backend/.venv/bin/pytest tests/backend/test_exports_auth_sidecar.py -v -k test_frozen_sidecar_parity_with_minimal_path
+
+      - name: Build Electron bundles and Linux .AppImage / .deb
+        run: npm run build:linux
+
+      - name: Verify Linux release artifacts
+        run: |
+          ls -lh release/
+          test -x release/linux-unpacked/seqanalyst
+          test -f release/SeqAnalyst-1.0.0.AppImage
+          test -f release/seqanalyst_1.0.0_amd64.deb
+
+      - name: Upload Linux release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: SeqAnalyst-Linux-x64
+          path: |
+            release/*.AppImage
+            release/*.deb
+          if-no-files-found: error
+          retention-days: 30

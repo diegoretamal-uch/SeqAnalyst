@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://seqanalyst.org/schemas/nfcore_samplesheet.schema.json",
+  "title": "nf-core/rnaseq v3 Samplesheet Schema",
+  "description": "Strict 4-column CSV schema required by nf-core/rnaseq v3.x (sample,fastq_1,fastq_2,strandedness). Repeated sample names represent multiple lanes for the same biological sample.",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["sample", "fastq_1", "fastq_2", "strandedness"],
+    "properties": {
+      "sample": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[^,\\s]+$",
+        "description": "Unique sample identifier without spaces or commas. Repeated for multi-lane inputs."
+      },
+      "fastq_1": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\.(fastq|fq)(\\.gz)?$",
+        "description": "Absolute or WSL2-translated path to Read 1 FASTQ file."
+      },
+      "fastq_2": {
+        "type": "string",
+        "default": "",
+        "pattern": "^(|.*\\.(fastq|fq)(\\.gz)?)$",
+        "description": "Path to Read 2 FASTQ file, or empty string for single-end libraries."
+      },
+      "strandedness": {
+        "type": "string",
+        "enum": ["auto", "forward", "reverse", "unstranded"],
+        "default": "auto",
+        "description": "Library strandedness (auto recommended for Salmon autodetection)."
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "input": "{{SAMPLESHEET_PATH}}",
+  "outdir": "{{OUTDIR}}",
+  "fasta": "{{FASTA_PATH}}",
+  "gtf": "{{GTF_PATH}}",
+  "salmon_index": "{{SALMON_INDEX_DIR}}",
+  "aligner": "star_salmon",
+  "pseudo_aligner": "salmon",
+  "skip_alignment": false,
+  "extra_salmon_args": "--gcBias --seqBias",
+  "gencode": false,
+  "max_cpus": 4,
+  "max_memory": "8.GB"
+}

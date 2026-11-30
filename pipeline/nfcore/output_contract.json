@@ -1,0 +1,41 @@
+{
+  "mode": "nfcore_rnaseq",
+  "release": "3.x",
+  "merged_counts_candidates": [
+    "star_salmon/salmon.merged.gene_counts_length_scaled.tsv",
+    "star_salmon/salmon.merged.gene_counts.tsv",
+    "salmon/salmon.merged.gene_counts_length_scaled.tsv",
+    "salmon/salmon.merged.gene_counts.tsv",
+    "tximport/merged_lengthScaledTPM.csv",
+    "tximport/merged_counts.csv"
+  ],
+  "merged_tpm_candidates": [
+    "star_salmon/salmon.merged.gene_tpm.tsv",
+    "salmon/salmon.merged.gene_tpm.tsv",
+    "tximport/merged_tpm.csv"
+  ],
+  "quant_sf_globs": [
+    "star_salmon/*/quant.sf",
+    "salmon/*/quant.sf"
+  ],
+  "meta_info_globs": [
+    "star_salmon/*/aux_info/meta_info.json",
+    "salmon/*/aux_info/meta_info.json"
+  ],
+  "multiqc_report_candidates": [
+    "multiqc/star_salmon/multiqc_report.html",
+    "multiqc/salmon/multiqc_report.html",
+    "multiqc/multiqc_report.html"
+  ],
+  "execution_trace_candidates": [
+    "pipeline_info/execution_trace.txt"
+  ],
+  "process_stage_mapping": [
+    { "pattern": "FASTQC", "stage": "fastqc" },
+    { "pattern": "FASTP|TRIMGALORE|CUTADAPT", "stage": "fastp" },
+    { "pattern": "SALMON_INDEX|STAR_GENOMEGENERATE", "stage": "salmon_index" },
+    { "pattern": "SALMON_QUANT|QUANTIFY_.*|STAR_ALIGN", "stage": "salmon_quant" },
+    { "pattern": "TXIMPORT|TXIMETA|SALMON_TX2GENE|SALMON_SE_.*", "stage": "tximport" },
+    { "pattern": "MULTIQC", "stage": "multiqc" }
+  ]
+}

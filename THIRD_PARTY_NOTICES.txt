@@ -1,0 +1,144 @@
+SeqAnalyst — Third-Party Software & Asset Notices
+===================================================
+
+SeqAnalyst is licensed under the MIT License (see LICENSE).
+In accordance with SeqAnalyst's "Validated Open-Source First" & MIT Licensing Policy,
+SeqAnalyst uses only permissively licensed software libraries, fonts, and datasets
+(MIT, BSD-2/3-Clause, Apache-2.0, ISC, Zlib, CC0, CC BY 4.0, SIL OFL 1.1).
+No CC BY-NC or GPL/AGPL source code is copied or bundled into SeqAnalyst.
+
+------------------------------------------------------------------------
+1. Python Scientific & Backend Packages (Bundled in Frozen Sidecar)
+------------------------------------------------------------------------
+- PyDESeq2 (MIT License) — Muzellec et al., Bioinformatics 2023.
+  https://github.com/owkin/PyDESeq2
+- GSEApy (BSD-3-Clause License) — Fang et al., Bioinformatics 2023.
+  https://github.com/zqfang/GSEApy
+- decoupler (BSD-3-Clause License) — Badia-i-Mompel et al., Bioinformatics Advances 2022.
+  https://github.com/scverse/decoupler (used for ULM activity scoring via `decoupler.mt.ulm`;
+  non-commercial R `viper` is NOT bundled)
+- scverse-misc (BSD-3-Clause License) — Ilia Kats (decoupler dependency).
+- adjustText (MIT License) — Ilya Flyamer / Phlya.
+- marsilea (MIT License) — Yimin Zheng (decoupler dependency).
+- legendkit (MIT License) — Mr-Milk (marsilea dependency).
+- Numba (BSD-2-Clause License) — Numba Contributors (decoupler dependency).
+- llvmlite (BSD-2-Clause AND Apache-2.0 WITH LLVM-exception) — Numba Contributors.
+- Apache Arrow / PyArrow (Apache-2.0 License) — Apache Software Foundation.
+- docrep (Apache-2.0 License) — Philipp S. Sommer.
+- seaborn (BSD-3-Clause License) — Michael Waskom.
+- tqdm (MPL-2.0 AND MIT License) — tqdm Developers.
+- narwhals (MIT License), msgspec (BSD-3-Clause License), platformdirs (MIT License), six (MIT License).
+- SciPy (BSD-3-Clause License) — Virtanen et al., Nature Methods 2020.
+- statsmodels (BSD-3-Clause License) — Seabold & Perktold, 2010.
+- scikit-learn (BSD-3-Clause License) — Pedregosa et al., JMLR 2011.
+- NumPy (BSD-3-Clause License) — Harris et al., Nature 2020.
+- pandas (BSD-3-Clause License) — McKinney, 2010.
+- FastAPI (MIT License) — Sebastián Ramírez.
+- Uvicorn (BSD-3-Clause License) — Encode OSS.
+- Pydantic & pydantic-core (MIT License) — Samuel Colvin & Pydantic Contributors.
+- openpyxl & et-xmlfile (MIT License) — Eric Gazoni, Charlie Clark & Contributors.
+- python-multipart (Apache-2.0 License).
+- anndata (BSD-3-Clause License) — Virshup et al., JOSS 2024 (PyDESeq2 dependency).
+- h5py (BSD-3-Clause License), zarr (MIT License), numcodecs (MIT License), donfig (MIT License),
+  google-crc32c (Apache-2.0 License), natsort (MIT License), patsy (BSD-2-Clause License),
+  joblib (BSD-3-Clause License), threadpoolctl (BSD-3-Clause License).
+- formulaic & formulaic-contrasts (MIT / BSD-3-Clause License) — Matthew Wardrop & Gregor Sturm.
+- Starlette & AnyIO (BSD-3-Clause / MIT License) — Encode OSS / Alex Grönholm.
+- HTTPX, httpcore, h11, idna (BSD-3-Clause / MIT License) — Encode OSS.
+- Matplotlib, contourpy, cycler, fonttools, kiwisolver, pyparsing, python-dateutil
+  (PSF-based Matplotlib / BSD-3-Clause / MIT Licenses) — Hunter et al., 2007.
+- Pillow (HPND / MIT-CMU Permissive License) — Alex Clark & Contributors (used for build-time app icon generation and bundled scientific imaging).
+- certifi (MPL-2.0), legacy-api-wrap (MPL-2.0), session-info2 (MPL-2.0), session-info (BSD-3-Clause),
+  stdlib-list (MIT), typing_extensions (PSF-2.0), wrapt (BSD-2-Clause), packaging (Apache-2.0 OR BSD-2-Clause).
+- PyInstaller (GPL-2.0-or-later WITH PyInstaller Bootloader Exception):
+  Used to package the Python analytics sidecar into an isolated `--onedir` executable;
+  the PyInstaller Bootloader Exception explicitly permits distributing bundled MIT-licensed applications.
+
+------------------------------------------------------------------------
+2. Desktop Shell & Frontend Packages
+------------------------------------------------------------------------
+- Electron (MIT License) — OpenJS Foundation & Contributors.
+- electron-vite (MIT License) — Alex Wei.
+- electron-builder (MIT License) — electron-userland.
+- React & ReactDOM (MIT License) — Meta Platforms, Inc.
+- Vite (MIT License) — Evan You & Vite Contributors.
+- TypeScript (Apache-2.0 License) — Microsoft Corporation.
+- Zustand (MIT License) — Poimandres / Daishi Kato.
+- jszip (MIT OR GPL-3.0-or-later; used under the MIT License) — Stuart Knightley.
+- lucide-react (ISC License) — Lucide Contributors.
+- Vitest (MIT License) — Anthony Fu & Vitest Contributors.
+- Playwright (Apache-2.0 License) — Microsoft Corporation.
+
+------------------------------------------------------------------------
+3. Bundled Fonts, Gene Sets & Knowledge Bases
+------------------------------------------------------------------------
+- Liberation Sans Fonts (SIL Open Font License 1.1)
+  Bundled in assets/fonts/ with verbatim LICENSE-OFL.txt.
+- MSigDB v2026.1 Human & Mouse Collections (CC BY 4.0 License)
+  Broad Institute / UC San Diego (Subramanian et al., PNAS 2005; Liberzon et al., 2015).
+  Bundled in backend/assets/genesets/ with verbatim NOTICE.txt.
+- HGNC Complete Set (CC0 1.0 Universal), NCBI Entrez Gene (Public Domain), and MGI (CC BY 4.0)
+  Gene identifier, symbol, biotype, and functional-class lookup tables in
+  backend/assets/knowledge/human_grch38.tsv.gz & mouse_grcm39.tsv.gz (see CITATIONS.txt).
+- CollecTRI-style Curated TF Regulons (CC BY 4.0 License)
+  Müller-Dott et al., Nucleic Acids Research 2023.
+  Human & Mouse signed TF-target regulons in backend/assets/knowledge/.
+- PROGENy-style Canonical Signaling Pathway Footprints (Apache-2.0 / CC BY 4.0 License)
+  Schubert et al., Nature Communications 2018.
+  14-pathway signed footprints in backend/assets/knowledge/.
+- CellMarker / PanglaoDB / HGNC Permissive Tissue & Immune Cell-Type Markers (CC BY 4.0 / CC0)
+  Curated Human & Mouse cell-type and RT-qPCR housekeeping / sex-determination marker panels
+  in backend/assets/knowledge/ (see backend/assets/knowledge/CITATIONS.txt).
+
+Note on Non-Commercial & Copyleft Exclusion:
+  Zero CC BY-NC code (such as upstream Ge Lab idepGolem R code or R viper) and zero
+  copyleft GPL/AGPL source code is copied or bundled in SeqAnalyst.
+
+------------------------------------------------------------------------
+4. Open-Source Scientific Interoperability, Algorithms & Visual Lineage
+------------------------------------------------------------------------
+- nf-core/rnaseq & nf-core/modules (MIT License) — nf-core community:
+  https://github.com/nf-core/rnaseq
+  https://github.com/nf-core/modules
+  MIT-licensed Nextflow DSL2 module patterns, nf-core/rnaseq v3.x samplesheet.csv
+  (`sample,fastq_1,fastq_2,strandedness`) and params.json schema conventions,
+  pipeline_info/execution_trace.txt parsing, and merged gene count/TPM & MultiQC
+  aggregation conventions.
+- diegoretamal-uch/salmonflow (MIT License) — Diego Retamal:
+  https://github.com/diegoretamal-uch/salmonflow
+  MIT-licensed Fast-Track DSL2 orchestration (FastQC -> fastp -> Salmon -> tximport -> MultiQC),
+  smart per-tool thread/RAM planner heuristics (FastQC 250 MB/file JVM heap floor,
+  fastp 8-thread cap), cpu_usage.csv telemetry, size+mtime-keyed tx2gene caching,
+  merged_lengthScaledTPM.csv / iDEP export conventions, and _PAR_Y-safe Ensembl version stripping.
+- diegoretamal-uch/EZplot (MIT License):
+  Interoperability with EZplot CSV conventions, contrast-sign orientation verification,
+  pathway acronym humanizer patterns, and publication layout concepts.
+- adjustText (MIT License, Ilya Flyamer / Phlya):
+  Label-repulsion geometry inspiration for collision-free plot annotations.
+- Okabe-Ito Colorblind-Safe Palette (Masataka Okabe & Kei Ito):
+  Standard colorblind-safe categorical palette.
+- ggbeeswarm / ggsci (Conceptual reference only):
+  SeqAnalyst implements independent MIT-licensed deterministic quasirandom beeswarm
+  jitter geometry in TypeScript/SVG and uses standard scientific journal color hex values
+  (NPG, AAAS, NEJM/Cell) without copying any GPL-licensed R source code.
+
+------------------------------------------------------------------------
+5. External Bioinformatics Pipeline & Container Tools (NOT Bundled)
+------------------------------------------------------------------------
+SeqAnalyst's MIT-licensed source repository, Electron desktop application, and frozen
+PyInstaller `--onedir` analytics sidecar (`seqanalyst-engine`) do NOT bundle or
+redistribute external bioinformatics binaries, Nextflow, or R/Bioconductor packages.
+
+The bundled `docker/Dockerfile` provides an optional, reproducible container recipe
+(`seqanalyst-pipeline`) referencing pinned upstream tools. When users enable
+Raw FASTQ Mode or the Optional Bioconductor R Bridge, SeqAnalyst invokes user-installed
+or containerized tools strictly at arm's length as external OS subprocesses (via Nextflow,
+Docker/Podman/Singularity/Apptainer/Conda, or local `Rscript`):
+
+- Nextflow (Apache-2.0 License) — Seqera Labs
+- FastQC v0.12.1 (GPL-3.0-or-later) — Babraham Bioinformatics
+- fastp v1.3.6 (MIT License) — OpenGene / Shifu Chen
+- Salmon v2.11.0 (BSD-3-Clause License; external non-bundled CLI tool) — COMBINE-lab / Rob Patro
+- MultiQC (GPL-3.0-or-later) — Seqera Labs / Phil Ewels
+- R & Bioconductor (`R` GPL-2/3; `tximport`, `txdbmaker`, `DESeq2`, `apeglm`, `fgsea` —
+  GPL / LGPL / Artistic-2.0)

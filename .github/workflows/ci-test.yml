@@ -1,0 +1,272 @@
+name: CI Test & Lint
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-matrix:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/pyproject.toml
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Create backend virtualenv and install Python dependencies
+        shell: bash
+        run: |
+          python -m venv backend/.venv
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            PY_BIN="backend/.venv/Scripts/python.exe"
+          else
+            PY_BIN="backend/.venv/bin/python"
+          fi
+          "$PY_BIN" -m pip install --upgrade pip
+          "$PY_BIN" -m pip install -e "backend[dev]" pyyaml
+
+      - name: Validate GitHub Actions workflow & electron-builder YAML syntax
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            PY_BIN="backend/.venv/Scripts/python.exe"
+          else
+            PY_BIN="backend/.venv/bin/python"
+          fi
+          "$PY_BIN" - <<'PY'
+          import glob
+          import yaml
+
+          files = sorted(glob.glob(".github/workflows/*.yml")) + ["electron-builder.yml"]
+          assert len(files) >= 5, f"Missing expected YAML files: {files}"
+          for path in files:
+              with open(path, "r", encoding="utf-8") as fh:
+                  data = yaml.safe_load(fh)
+              assert isinstance(data, dict), f"Expected mapping in {path}"
+              if path.startswith(".github/workflows/"):
+                  assert "jobs" in data and ("on" in data or True in data), f"Invalid workflow schema: {path}"
+              print(f"YAML OK: {path}")
+          PY
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Frontend unit & chart tests (Vitest)
+        run: npm run test:frontend
+
+      - name: Backend unit & integration tests (pytest)
+        shell: bash
+        run: |
+          # Note: test_frozen_sidecar_parity_with_minimal_path requires a pre-built
+          # PyInstaller --onedir binary (tested in build-* workflows) and POSIX pgid/ps.
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            backend/.venv/Scripts/pytest.exe tests/backend -v -k "not test_frozen_sidecar_parity_with_minimal_path"
+          else
+            npm run test:backend -- -v -k "not test_frozen_sidecar_parity_with_minimal_path"
+          fi
+
+      - name: Structural Nextflow DSL2 & Dockerfile lint (cross-platform)
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            PY_BIN="backend/.venv/Scripts/python.exe"
+          else
+            PY_BIN="backend/.venv/bin/python"
+          fi
+          "$PY_BIN" - <<'PY'
+          import pathlib
+          import re
+
+          nf_main = pathlib.Path("pipeline/main.nf")
+          nf_cfg = pathlib.Path("pipeline/nextflow.config")
+          modules = sorted(pathlib.Path("pipeline/modules").glob("*.nf"))
+          assert nf_main.is_file(), "Missing pipeline/main.nf"
+          assert nf_cfg.is_file(), "Missing pipeline/nextflow.config"
+          assert modules, "No pipeline/modules/*.nf found"
+
+          def scan_nf_code(text: str) -> tuple[str, int, int]:
+              """Strip comments/non-interpolated string text while supporting Groovy ${...} nesting."""
+              out: list[str] = []
+              stack: list[tuple[str, int]] = [("code", 0)]
+              i = 0
+              n = len(text)
+              braces = 0
+              parens = 0
+              while i < n:
+                  mode, depth = stack[-1]
+                  if mode in {"code", "interp"}:
+                      if text.startswith("/*", i):
+                          end = text.find("*/", i + 2)
+                          i = n if end == -1 else end + 2
+                          out.append(" ")
+                          continue
+                      if text.startswith("//", i):
+                          end = text.find("\n", i + 2)
+                          i = n if end == -1 else end
+                          out.append(" ")
+                          continue
+                      if text.startswith('"""', i):
+                          stack.append(("dquote3", 0))
+                          i += 3
+                          out.append(" ")
+                          continue
+                      if text.startswith("'''", i):
+                          stack.append(("squote3", 0))
+                          i += 3
+                          out.append(" ")
+                          continue
+                      ch = text[i]
+                      if ch == '"':
+                          stack.append(("dquote1", 0))
+                          i += 1
+                          out.append(" ")
+                          continue
+                      if ch == "'":
+                          stack.append(("squote1", 0))
+                          i += 1
+                          out.append(" ")
+                          continue
+                      if ch == "{":
+                          braces += 1
+                          if mode == "interp":
+                              stack[-1] = ("interp", depth + 1)
+                      elif ch == "}":
+                          braces -= 1
+                          if mode == "interp":
+                              if depth <= 1:
+                                  stack.pop()
+                              else:
+                                  stack[-1] = ("interp", depth - 1)
+                      elif ch == "(":
+                          parens += 1
+                      elif ch == ")":
+                          parens -= 1
+                      out.append(ch)
+                      i += 1
+                  elif mode in {"squote1", "squote3"}:
+                      if text[i] == "\\":
+                          i += 2
+                          continue
+                      delim = "'''" if mode == "squote3" else "'"
+                      if text.startswith(delim, i):
+                          stack.pop()
+                          i += len(delim)
+                      else:
+                          i += 1
+                  else:  # dquote1 or dquote3
+                      if text[i] == "\\":
+                          i += 2
+                          continue
+                      if text.startswith("${", i):
+                          braces += 1
+                          stack.append(("interp", 1))
+                          i += 2
+                          continue
+                      delim = '"""' if mode == "dquote3" else '"'
+                      if text.startswith(delim, i):
+                          stack.pop()
+                          i += len(delim)
+                      else:
+                          i += 1
+              return "".join(out), braces, parens
+
+          for nf in [nf_main, *modules]:
+              txt = nf.read_text(encoding="utf-8")
+              code_only, brace_diff, paren_diff = scan_nf_code(txt)
+              assert brace_diff == 0, f"Unbalanced braces in {nf} (diff={brace_diff})"
+              assert paren_diff == 0, f"Unbalanced parens in {nf} (diff={paren_diff})"
+              if nf == nf_main:
+                  assert re.search(
+                      r"(?:nextflow\.enable\.dsl\s*=\s*2|^\s*include\s*\{)",
+                      code_only,
+                      re.MULTILINE,
+                  ), "Missing DSL2 declaration or include block in pipeline/main.nf"
+                  assert re.search(r"\bworkflow\b", code_only), "Missing workflow block in pipeline/main.nf"
+              else:
+                  assert re.search(r"\bprocess\s+\w+", code_only), f"Missing process block in {nf}"
+              print(f"Nextflow structural OK: {nf}")
+
+          _cfg_code, cfg_brace_diff, cfg_paren_diff = scan_nf_code(nf_cfg.read_text(encoding="utf-8"))
+          assert cfg_brace_diff == 0, f"Unbalanced braces in pipeline/nextflow.config (diff={cfg_brace_diff})"
+          assert cfg_paren_diff == 0, f"Unbalanced parens in pipeline/nextflow.config (diff={cfg_paren_diff})"
+          print("Nextflow config structural OK: pipeline/nextflow.config")
+
+          df = pathlib.Path("docker/Dockerfile")
+          assert df.is_file(), "Missing docker/Dockerfile"
+          df_lines = df.read_text(encoding="utf-8").splitlines()
+          assert any(line.strip().startswith("FROM ") for line in df_lines), "Dockerfile missing FROM"
+          users = []
+          for line in df_lines:
+              stripped = line.strip()
+              if re.match(r"^USER\s+", stripped, re.IGNORECASE):
+                  user_val = stripped.split(None, 1)[1].split("#", 1)[0].strip()
+                  users.append(user_val.split(":", 1)[0].strip())
+          assert users and users[-1] not in {"root", "0", ""}, (
+              f"Dockerfile final USER must be non-root, got: {users}"
+          )
+          for line in df_lines:
+              stripped = line.strip()
+              if stripped.startswith("FROM "):
+                  assert ":latest" not in stripped, f"Unpinned :latest tag forbidden: {stripped}"
+          print("Dockerfile structural OK: docker/Dockerfile")
+          PY
+
+      - name: Build Electron Main, Preload & Renderer bundles
+        run: npm run build
+
+  lint-pipeline-container:
+    name: Nextflow & Dockerfile Native Lint (Ubuntu)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17 for Nextflow
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Install Nextflow & lint DSL2 pipeline
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL https://get.nextflow.io -o "$HOME/.local/bin/nextflow"
+          chmod +x "$HOME/.local/bin/nextflow"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/nextflow" -version
+          "$HOME/.local/bin/nextflow" lint pipeline/main.nf pipeline/modules/*.nf pipeline/nextflow.config
+          "$HOME/.local/bin/nextflow" -C pipeline/nextflow.config config -flat > /dev/null
+
+      - name: Lint docker/Dockerfile with Hadolint
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: docker/Dockerfile
+          failure-threshold: error

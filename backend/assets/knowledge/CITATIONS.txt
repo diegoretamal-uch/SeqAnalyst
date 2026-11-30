@@ -1,0 +1,52 @@
+Offline Gene Knowledge Tables — Citations & License Notice
+==========================================================
+
+1. Human (GRCh38) Gene Nomenclature & Identifiers (`human_grch38.tsv.gz`, 45,345 genes):
+   Source: HUGO Gene Nomenclature Committee (HGNC) Complete Set
+   URL: https://www.genenames.org/ (https://storage.googleapis.com/public-download-files/hgnc/tsv/tsv/hgnc_complete_set.txt)
+   License: CC0 1.0 Universal (Public Domain Dedication)
+   Citation: Seal RL, Braschi B, Gray K, Jones TEM, Tweedie S, Haim-Vilmovsky L, Bruford EA.
+   Genenames.org: the HGNC resources in 2023. Nucleic Acids Res. 2023;51(D1):D1003-D1009.
+
+2. Mouse (GRCm39) Gene Nomenclature & Identifiers (`mouse_grcm39.tsv.gz`, 46,678 genes):
+   Sources:
+     - NCBI Entrez Gene (`Mus_musculus.gene_info.gz`), https://ftp.ncbi.nih.gov/gene/DATA/GENE_INFO/Mammalia/
+       License: Public Domain (US Government Work / NCBI)
+     - Mouse Genome Informatics (MGI) `MRK_ENSEMBL.rpt`, https://www.informatics.jax.org/
+       License: CC BY 4.0 (MGI Data Usage Policy)
+   Citation: Baldarelli RM, Smith CL, Ringwald M, Richardson JE, Bult CJ; Mouse Genome Informatics Group.
+   Mouse Genome Informatics: an integrated knowledgebase system for the laboratory mouse. Genetics. 2024;227(1):iyae031.
+
+3. Functional Class Tags (`TF`, `Kinase`, `Secreted`, `SurfaceReceptor`, `MetabolicEnzyme`):
+   Derived from Gene Ontology (GO) Molecular Function / Biological Process / Cellular Component annotations
+   via MSigDB v2026.1 (CC BY 4.0) and HGNC gene group annotations.
+   Citation: The Gene Ontology Consortium. The Gene Ontology knowledgebase in 2023. Genetics. 2023;224(1):iyad031.
+
+4. Signed Transcription Factor Regulons (`tf_regulons_human.tsv.gz`, `tf_regulons_mouse.tsv.gz`):
+   Curated CollecTRI-style signed TF-target regulatory interactions.
+   License: CC BY 4.0
+   Citation: Müller-Dott S, Tsirvouli E, Vazquez M, Ramirez Flores RO, Badia-i-Mompel P, Fallegger R, Türei D, Lægreid A, Saez-Rodriguez J.
+   Expanding the coverage of regulons from high-confidence prior knowledge for accurate estimation of transcription factor activities.
+   Nucleic Acids Res. 2023;51(20):10934-10949.
+
+5. Canonical Signaling Pathway Footprints (`pathway_footprints_human.tsv.gz`, `pathway_footprints_mouse.tsv.gz`):
+   Curated PROGENy-style perturbation-response footprints for 14 canonical pathways
+   (NFkB, TNFa, JAK-STAT, MAPK, PI3K, TGFb, Hypoxia, p53, WNT, VEGF, EGFR, Estrogen, Androgen, Trail).
+   License: Apache-2.0 / CC BY 4.0
+   Citation: Schubert M, Klinger B, Klünemann M, Sieber A, Uhlitz F, Sauer S, Garnett MJ, Blüthgen N, Saez-Rodriguez J.
+   Perturbation-response genes reveal signaling footprints in cancer gene expression.
+   Nat Commun. 2018;9(1):20.
+
+6. Univariate Linear Modeling (ULM) Engine (`decoupler.mt.ulm`):
+   Package: decoupler (v2.3.1+), BSD-3-Clause License
+   Citation: Badia-i-Mompel P, Vélez Santiago J, Braunger J, Geiss C, Dimitrov D, Müller-Dott S, Taus P, Dugourd A, Holland CH, Ramirez Flores RO, Saez-Rodriguez J.
+   decoupler: ensemble of computational methods to infer biological activities from omics data.
+   Bioinform Adv. 2022;2(1):vbac016.
+
+7. Curated Tissue & Immune Cell-Type Markers (`cell_type_markers.tsv.gz`) and Housekeeping / Sex Markers (`housekeeping_genes.json`):
+   Curated from open-licensed CellMarker / PanglaoDB / HGNC canonical tissue and immune marker references.
+   License: CC BY 4.0 / CC0 1.0
+   Citations:
+     - Hu C, Li T, Xu Y, et al. CellMarker 2.0: an updated database of manually curated cell markers in human/mouse and web tools based on scRNA-seq data. Nucleic Acids Res. 2023;51(D1):D870-D876.
+     - Franzén O, Gan LM, Björkegren JLM. PanglaoDB: a web server for exploration of mouse and human single-cell RNA sequencing data. Database. 2019;2019:baz046.
+

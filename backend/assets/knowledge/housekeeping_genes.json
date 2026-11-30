@@ -1,0 +1,97 @@
+{
+  "human": {
+    "housekeeping": [
+      "ACTB",
+      "GAPDH",
+      "RPLP0",
+      "HPRT1",
+      "TBP",
+      "B2M",
+      "PPIA",
+      "TFRC"
+    ],
+    "sex_markers": {
+      "xist": [
+        "XIST"
+      ],
+      "y_chr": [
+        "DDX3Y",
+        "UTY",
+        "KDM5D",
+        "RPS4Y1"
+      ]
+    },
+    "contamination": {
+      "mt_prefixes": [
+        "MT-"
+      ],
+      "rrna_prefixes": [
+        "RPS",
+        "RPL",
+        "RNA18S",
+        "RNA28S",
+        "RNA45S",
+        "RNA5S",
+        "RNA5-8S",
+        "MT-RNR"
+      ],
+      "hemoglobin_genes": [
+        "HBA1",
+        "HBA2",
+        "HBB",
+        "HBD",
+        "HBG1",
+        "HBG2",
+        "HBM",
+        "HBQ1",
+        "HBZ"
+      ]
+    }
+  },
+  "mouse": {
+    "housekeeping": [
+      "Actb",
+      "Gapdh",
+      "Rplp0",
+      "Hprt1",
+      "Tbp",
+      "B2m",
+      "Ppia",
+      "Tfrc"
+    ],
+    "sex_markers": {
+      "xist": [
+        "Xist"
+      ],
+      "y_chr": [
+        "Ddx3y",
+        "Uty",
+        "Kdm5d",
+        "Eif2s3y"
+      ]
+    },
+    "contamination": {
+      "mt_prefixes": [
+        "mt-"
+      ],
+      "rrna_prefixes": [
+        "Rps",
+        "Rpl",
+        "Rn18s",
+        "Rn28s",
+        "Rn45s",
+        "Rn5s",
+        "Rn5-8s",
+        "mt-Rnr"
+      ],
+      "hemoglobin_genes": [
+        "Hba-a1",
+        "Hba-a2",
+        "Hbb-bs",
+        "Hbb-bt",
+        "Hbb-y",
+        "Hba-x"
+      ]
+    }
+  }
+}

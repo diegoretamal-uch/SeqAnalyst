@@ -1,0 +1,11 @@
+.git
+.gitignore
+*.log
+*.tmp
+*.part
+__pycache__/
+node_modules/
+tests/
+release/
+dist/
+out/

@@ -1,0 +1,15 @@
+name: seqanalyst-pipeline
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - fastqc=0.12.1
+  - fastp>=1.0.0
+  - salmon>=2.11.0
+  - multiqc=1.28
+  - r-base=4.4.*
+  - bioconductor-tximport
+  - bioconductor-txdbmaker
+  - bioconductor-deseq2
+  - bioconductor-apeglm
+  - bioconductor-fgsea

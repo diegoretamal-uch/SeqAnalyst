@@ -1,0 +1,53 @@
+MSigDB v2026.1 Gene Set Collections — Attribution & License Notice
+===================================================================
+
+Source: Molecular Signatures Database (MSigDB) Release v2026.1.Hs and v2026.1.Mm
+URLs:
+  - https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2026.1.Hs/
+  - https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2026.1.Mm/
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+  https://creativecommons.org/licenses/by/4.0/
+
+Citation:
+  Liberzon A, Birger C, Thorvaldsdottir H, Ghandi M, Mesirov JP, Tamayo P.
+  The Molecular Signatures Database (MSigDB) hallmark gene set collection.
+  Cell Systems. 2015 Dec 23;1(6):417-425.
+
+  Subramanian A, Tamayo P, Mootha VK, Mukherjee S, Ebert BL, Gillette MA,
+  Paulovich A, Pomeroy SL, Golub TR, Lander ES, Mesirov JP.
+  Gene set enrichment analysis: a knowledge-based approach for interpreting
+  genome-wide expression profiles. PNAS. 2005 Oct 25;102(43):15545-15550.
+
+  Castanza AS, Recla JM, Eby D, Thorvaldsdottir H, Bult CJ, Mesirov JP.
+  Extending support for mouse data in the Molecular Signatures Database (MSigDB).
+  Nature Methods. 2023 Nov;20(11):1619-1620.
+
+Bundled Files & SHA-256 Checksums (.gmt.gz):
+  Human (GRCh38 / HGNC Symbols):
+    - h.all.v2026.1.Hs.symbols.gmt.gz (50 sets)
+      sha256: 716106925a5b21f0e835d294201155d81930ef515842cd55331b3ceb8315ce71
+    - c5.go.bp.v2026.1.Hs.symbols.gmt.gz (7,538 sets)
+      sha256: e4f0de980a2af2a57eb842d891235beab1a6cd469e022eca5888104c2c0aa898
+    - c5.go.cc.v2026.1.Hs.symbols.gmt.gz (1,080 sets)
+      sha256: 874491e27ca609e332484c0189228f1bd0b91cdf0a0773177ca0ca2dbcbf73ee
+    - c5.go.mf.v2026.1.Hs.symbols.gmt.gz (1,872 sets)
+      sha256: 376a7ed3ddd10e609b56c73f36cd5ef85bc9b1e6b89f1583295aaabad3ab933d
+    - c2.cp.reactome.v2026.1.Hs.symbols.gmt.gz (1,839 sets)
+      sha256: d4cfd1a6ef50280e8b5f0fd2e65f43f2b55e820f2159fd5d39e1b776cbceb685
+    - c2.cp.kegg_medicus.v2026.1.Hs.symbols.gmt.gz (658 sets)
+      sha256: 38e45bda1f10dbf25107e5ffe6ff1525b51ff7c138508b9b36755d67154c0b46
+
+  Mouse (GRCm39 / MGI Symbols):
+    - mh.all.v2026.1.Mm.symbols.gmt.gz (50 sets)
+      sha256: c7617983213bcf57cd84c659e549ad7991a25c8875feab897492e649b2dbe002
+    - m5.go.bp.v2026.1.Mm.symbols.gmt.gz (7,781 sets)
+      sha256: 9f27ef53844a73053b27ed2ced788d8f82278f4f16016d87374c1407bbf95ce3
+    - m5.go.cc.v2026.1.Mm.symbols.gmt.gz (1,067 sets)
+      sha256: 1520a513065b1c193ae49b042e9ad896e63b952d5b8451719d118257f0697f22
+    - m5.go.mf.v2026.1.Mm.symbols.gmt.gz (1,899 sets)
+      sha256: eb0e4f52e1b40ceb20fb8b9a19db321bf0c42481ea62661444aa329d489a91b8
+    - m2.cp.reactome.v2026.1.Mm.symbols.gmt.gz (1,333 sets)
+      sha256: 0548b18cf42f71210f0a9e24fd7b9cd190ab78e22c4db4322877d09932219593
+
+Adapted conventions / humanizer inspiration:
+  diegoretamal-uch/EZplot (MIT License) — https://github.com/diegoretamal-uch/EZplot

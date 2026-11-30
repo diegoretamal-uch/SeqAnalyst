@@ -1,0 +1,450 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://seqanalyst.org/schemas/params_contract.json",
+  "title": "SeqAnalyst Phase 3 Pipeline Parameters & Telemetry Contract",
+  "description": "Locked JSON Schema contract governing Mode 1 (SalmonFlow-DSL2) and Mode 2 (nf-core/rnaseq v3) parameters, samplesheet rows, resource planning, execution traces, and live telemetry snapshots.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "mode",
+    "profile",
+    "outdir",
+    "salmon",
+    "nfcore"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique identifier for the pipeline run."
+    },
+    "mode": {
+      "$ref": "#/definitions/PipelineMode",
+      "default": "salmonflow_dsl2"
+    },
+    "profile": {
+      "$ref": "#/definitions/ContainerProfile",
+      "default": "docker"
+    },
+    "species": {
+      "type": "string",
+      "enum": ["human", "mouse"],
+      "default": "human"
+    },
+    "samplesheet": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/SamplesheetRow"
+      },
+      "minItems": 1
+    },
+    "samplesheet_path": {
+      "type": ["string", "null"],
+      "default": null
+    },
+    "outdir": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Output directory for pipeline artifacts."
+    },
+    "work_dir": {
+      "type": ["string", "null"],
+      "default": null,
+      "description": "Nextflow work directory (preserved across -resume runs)."
+    },
+    "fasta_path": {
+      "type": ["string", "null"],
+      "default": null,
+      "description": "Path to transcriptome or genome FASTA."
+    },
+    "gtf_path": {
+      "type": ["string", "null"],
+      "default": null,
+      "description": "Path to reference GTF annotation."
+    },
+    "salmon_index_dir": {
+      "type": ["string", "null"],
+      "default": null,
+      "description": "Optional pre-built Salmon index directory."
+    },
+    "decoys_path": {
+      "type": ["string", "null"],
+      "default": null,
+      "description": "Optional decoys.txt path for decoy-aware Salmon indexing."
+    },
+    "salmon": {
+      "$ref": "#/definitions/SalmonParams"
+    },
+    "nfcore": {
+      "$ref": "#/definitions/NfCoreParams"
+    },
+    "resource_plan": {
+      "anyOf": [
+        { "$ref": "#/definitions/ResourcePlan" },
+        { "type": "null" }
+      ],
+      "default": null
+    },
+    "resume": {
+      "type": "boolean",
+      "default": false
+    },
+    "dry_run": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "definitions": {
+    "PipelineMode": {
+      "type": "string",
+      "enum": ["salmonflow_dsl2", "nfcore_rnaseq"],
+      "description": "Upstream pipeline execution mode: SeqAnalyst Fast-Track SalmonFlow DSL2 or nf-core/rnaseq v3."
+    },
+    "ContainerProfile": {
+      "type": "string",
+      "enum": [
+        "docker",
+        "podman",
+        "singularity",
+        "apptainer",
+        "conda",
+        "direct_docker"
+      ],
+      "description": "Nextflow container/environment profile or direct Docker fallback."
+    },
+    "Strandedness": {
+      "type": "string",
+      "enum": ["auto", "forward", "reverse", "unstranded"],
+      "description": "nf-core/rnaseq v3 canonical library strandedness."
+    },
+    "SalmonLibType": {
+      "type": "string",
+      "enum": ["A", "ISR", "ISF", "IU", "SR", "SF", "U"],
+      "description": "Salmon library type string (-l flag)."
+    },
+    "SalmonParams": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "alignmentMode",
+        "kmerSize",
+        "gcBias",
+        "seqBias",
+        "libType",
+        "numBootstraps",
+        "minScoreFraction",
+        "decoyAware",
+        "gencodeHeaders",
+        "deterministicRad"
+      ],
+      "properties": {
+        "alignmentMode": {
+          "type": "string",
+          "enum": ["selective", "sketch"],
+          "default": "selective",
+          "description": "Selective alignment (default) or lightweight --sketch mapping."
+        },
+        "kmerSize": {
+          "type": "integer",
+          "minimum": 11,
+          "maximum": 63,
+          "default": 31,
+          "description": "Salmon index k-mer length (-k)."
+        },
+        "gcBias": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable fragment-level GC bias correction (--gcBias)."
+        },
+        "seqBias": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable sequence-specific bias correction (--seqBias)."
+        },
+        "libType": {
+          "$ref": "#/definitions/SalmonLibType",
+          "default": "A"
+        },
+        "numBootstraps": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0,
+          "description": "Number of bootstrap samples (--numBootstraps)."
+        },
+        "minScoreFraction": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "default": 0.65,
+          "description": "Minimum alignment score fraction (--minScoreFraction)."
+        },
+        "ramLimitGb": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "default": null,
+          "description": "Optional low-memory cap in GB (--ramLimit)."
+        },
+        "decoyAware": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable decoy-aware gentrome indexing when decoys are provided."
+        },
+        "gencodeHeaders": {
+          "type": "boolean",
+          "default": false,
+          "description": "Parse GENCODE pipe-delimited FASTA/GTF headers (--gencode)."
+        },
+        "deterministicRad": {
+          "type": "boolean",
+          "default": true,
+          "description": "Use Salmon 2.11.0 deterministic RAD quantification."
+        }
+      }
+    },
+    "NfCoreParams": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "release",
+        "aligner",
+        "pseudoAligner",
+        "skipAlignment",
+        "extraSalmonArgs"
+      ],
+      "properties": {
+        "release": {
+          "type": "string",
+          "minLength": 1,
+          "default": "3.x",
+          "description": "nf-core/rnaseq release tag (e.g. '3.x' or pinned '3.18.0')."
+        },
+        "aligner": {
+          "type": "string",
+          "enum": ["star_salmon", "salmon"],
+          "default": "star_salmon"
+        },
+        "pseudoAligner": {
+          "type": "string",
+          "enum": ["salmon"],
+          "default": "salmon"
+        },
+        "skipAlignment": {
+          "type": "boolean",
+          "default": false,
+          "description": "Skip genome alignment and run Salmon pseudo-alignment only."
+        },
+        "extraSalmonArgs": {
+          "type": "string",
+          "default": "",
+          "description": "Extra CLI flags forwarded to Salmon via --extra_salmon_args."
+        }
+      }
+    },
+    "ResourcePlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cpuBudget",
+        "ramBudgetMb",
+        "nFiles",
+        "fastqcThreads",
+        "fastqcMemoryMb",
+        "fastpThreads",
+        "salmonThreads",
+        "overlapFastqcWithSalmon"
+      ],
+      "properties": {
+        "cpuBudget": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Total CPU thread budget."
+        },
+        "ramBudgetMb": {
+          "type": "integer",
+          "minimum": 250,
+          "description": "Total RAM budget in MB."
+        },
+        "nFiles": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Total number of input FASTQ files."
+        },
+        "fastqcThreads": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Planned FastQC threads, clamped so fastqcMemoryMb * fastqcThreads <= ramBudgetMb."
+        },
+        "fastqcMemoryMb": {
+          "type": "integer",
+          "minimum": 250,
+          "description": "FastQC per-thread JVM heap in MB (>= 250 MB floor; fastqcMemoryMb * fastqcThreads <= ramBudgetMb)."
+        },
+        "fastpThreads": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8,
+          "description": "Planned fastp threads (capped at 8)."
+        },
+        "salmonThreads": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Planned Salmon threads (full CPU budget)."
+        },
+        "overlapFastqcWithSalmon": {
+          "type": "boolean",
+          "description": "Whether FastQC runs concurrently with fastp/Salmon stages."
+        },
+        "notes": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        }
+      }
+    },
+    "SamplesheetRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sample",
+        "fastq_1",
+        "fastq_2",
+        "strandedness"
+      ],
+      "properties": {
+        "sample": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^,\\s]+$",
+          "description": "Sample identifier (no spaces or commas; repeated across rows for multi-lane samples)."
+        },
+        "fastq_1": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path to Read 1 FASTQ (.fastq/.fq/.fastq.gz/.fq.gz)."
+        },
+        "fastq_2": {
+          "type": "string",
+          "default": "",
+          "description": "Path to Read 2 FASTQ, or empty string for single-end reads."
+        },
+        "strandedness": {
+          "$ref": "#/definitions/Strandedness",
+          "default": "auto"
+        },
+        "condition": {
+          "type": ["string", "null"],
+          "default": null
+        },
+        "batch": {
+          "type": ["string", "null"],
+          "default": null
+        },
+        "sex": {
+          "type": ["string", "null"],
+          "enum": ["M", "F", "Unknown", null],
+          "default": null
+        },
+        "md5_1": {
+          "type": ["string", "null"],
+          "pattern": "^([a-fA-F0-9]{32})?$",
+          "default": null
+        },
+        "md5_2": {
+          "type": ["string", "null"],
+          "pattern": "^([a-fA-F0-9]{32})?$",
+          "default": null
+        }
+      }
+    },
+    "PipelineStageStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sample_id", "stage", "status"],
+      "properties": {
+        "sample_id": { "type": "string", "minLength": 1 },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "fastqc",
+            "fastp",
+            "salmon_index",
+            "salmon_quant",
+            "tximport",
+            "multiqc",
+            "done",
+            "failed",
+            "cached"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "running", "completed", "failed", "cached"]
+        },
+        "progress_pct": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100,
+          "default": null
+        },
+        "message": {
+          "type": ["string", "null"],
+          "default": null
+        }
+      }
+    },
+    "RunTelemetrySnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "timestamp_utc",
+        "stage",
+        "cpu_pct",
+        "ram_used_mb",
+        "ram_limit_mb",
+        "completed_samples",
+        "total_samples"
+      ],
+      "properties": {
+        "run_id": { "type": "string", "minLength": 1 },
+        "timestamp_utc": { "type": "string", "format": "date-time" },
+        "stage": { "type": "string", "minLength": 1 },
+        "active_sample": { "type": ["string", "null"], "default": null },
+        "cpu_pct": { "type": "number", "minimum": 0 },
+        "ram_used_mb": { "type": "number", "minimum": 0 },
+        "ram_limit_mb": { "type": "number", "minimum": 0 },
+        "completed_samples": { "type": "integer", "minimum": 0 },
+        "total_samples": { "type": "integer", "minimum": 0 },
+        "stage_statuses": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/PipelineStageStatus" },
+          "default": []
+        }
+      }
+    },
+    "ExecutionTraceRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_id", "hash", "name", "status"],
+      "properties": {
+        "task_id": { "type": "string" },
+        "hash": { "type": "string" },
+        "native_id": { "type": ["string", "null"], "default": null },
+        "name": { "type": "string" },
+        "status": { "type": "string" },
+        "exit": { "type": ["string", "null"], "default": null },
+        "submit": { "type": ["string", "null"], "default": null },
+        "duration": { "type": ["string", "null"], "default": null },
+        "realtime": { "type": ["string", "null"], "default": null },
+        "duration_seconds": { "type": ["number", "null"], "minimum": 0, "default": null },
+        "realtime_seconds": { "type": ["number", "null"], "minimum": 0, "default": null },
+        "pct_cpu": { "type": ["number", "null"], "minimum": 0, "default": null },
+        "peak_rss": { "type": ["string", "null"], "default": null },
+        "peak_rss_mb": { "type": ["number", "null"], "minimum": 0, "default": null },
+        "peak_vmem": { "type": ["string", "null"], "default": null },
+        "peak_vmem_mb": { "type": ["number", "null"], "minimum": 0, "default": null }
+      }
+    }
+  }
+}

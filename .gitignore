@@ -1,0 +1,45 @@
+# Node / Electron / Vite
+node_modules/
+dist/
+dist-electron/
+out/
+release/
+resources/
+*.tsbuildinfo
+
+# Python / PyInstaller / Virtualenv
+.venv/
+backend/.venv/
+backend/build/
+backend/dist/
+backend/*.egg-info/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Test & Playwright artifacts
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+tests/e2e/screenshots/
+
+# Nextflow & local validation/batch outputs
+.nextflow/
+.nextflow.log*
+work/
+batch_output/
+validation_rnu5a_ko/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+.env
+.env.local
+.env.*.local

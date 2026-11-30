@@ -1,0 +1,13 @@
+sample_id,condition,batch,sex,replicate
+Ctrl_1,Control,B1,M,R1
+Ctrl_2,Control,B1,F,R2
+Ctrl_3,Control,B2,M,R3
+Ctrl_4,Control,B2,F,R4
+Stim_1,Stimulated,B1,M,R1
+Stim_2,Stimulated,B1,F,R2
+Stim_3,Stimulated,B2,M,R3
+Stim_4,Stimulated,B2,F,R4
+Drug_1,Stimulated_Drug,B1,M,R1
+Drug_2,Stimulated_Drug,B1,F,R2
+Drug_3,Stimulated_Drug,B2,M,R3
+Drug_4,Stimulated_Drug,B2,F,R4

@@ -1,0 +1,91 @@
+name: Build macOS Disk Image
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+concurrency:
+  group: build-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Native per-arch PyInstaller --onedir matrix builds separate arm64 and x64 .dmg
+  # installers cleanly. Using @electron/universal with extraResources is avoided
+  # because @electron/universal throws on identical single-arch Mach-O binaries in
+  # Contents/Resources/backend/seqanalyst-engine/ unless x64ArchFiles (forcing Rosetta 2
+  # on Apple Silicon) is used, and PyInstaller universal2 builds fail on thin wheels
+  # such as llvmlite, numba, scipy, and pyarrow.
+  build-macos:
+    name: Build macOS .dmg (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            os: macos-latest
+          - arch: x64
+            os: macos-15-intel
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: ${{ matrix.arch }}
+          cache: "pip"
+          cache-dependency-path: backend/pyproject.toml
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Create backend virtualenv and install PyInstaller dependencies
+        run: |
+          python -m venv backend/.venv
+          backend/.venv/bin/python -m pip install --upgrade pip
+          backend/.venv/bin/pip install -e "backend[dev]"
+
+      - name: Freeze Python analytics sidecar (PyInstaller --onedir)
+        run: |
+          node scripts/build-sidecar.mjs
+          test -x resources/backend/seqanalyst-engine/seqanalyst-engine
+          test -d resources/backend/seqanalyst-engine/_internal
+          file resources/backend/seqanalyst-engine/seqanalyst-engine
+
+      - name: Build Electron bundles and macOS .dmg (${{ matrix.arch }})
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          npm run build
+          npx electron-builder --mac dmg --config electron-builder.yml --${{ matrix.arch }}
+
+      - name: Verify macOS .dmg artifact
+        run: |
+          ls -lh release/*.dmg
+          if [ "${{ matrix.arch }}" = "arm64" ]; then
+            EXPECTED_DMG="release/SeqAnalyst-1.0.0-arm64.dmg"
+          else
+            EXPECTED_DMG="release/SeqAnalyst-1.0.0.dmg"
+          fi
+          test -f "$EXPECTED_DMG"
+          DMG_COUNT="$(find release -maxdepth 1 -name '*.dmg' | wc -l | tr -d ' ')"
+          test "$DMG_COUNT" -eq 1
+
+      - name: Upload macOS .dmg artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SeqAnalyst-macOS-${{ matrix.arch }}
+          path: release/*.dmg
+          if-no-files-found: error
+          retention-days: 30
